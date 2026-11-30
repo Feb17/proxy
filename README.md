@@ -215,10 +215,14 @@ https://github.com/Hackl0us/GeoIP2-CN/raw/release/Country.mmdb
 
 ## SideStore 免切换 VPN 续签
 
-`Surge.conf` 与 `Shadowrocket.conf` 已内置替代 LocalDevVPN 的配置（Stash 暂不支持 IP Rewrite 回环反射）：
+仓库已提供替代 LocalDevVPN 的配置（Stash 暂不支持 IP Rewrite 回环反射）：
 
-- **Surge**：`[General]` 中启用 `ipv6-vif = disabled` 与 `tun-included-routes = 10.7.0.1/32`，并在 `[IP Rewrite]` 中设置 `10.7.0.1 = reflect`（需 Surge iOS 5.23.0+ / Mac 6.10.0+）。
-- **Shadowrocket**：`[General]` 中启用 `tun-included-routes = 10.7.0.1/32`（对应 App 内「设置 → 其它 → 包含路由 10.7.0.1/32」）。
+- **Surge（模块）**：在 Surge → 模块 → 从 URL 安装，粘贴下方模块链接并启用（需 Surge iOS 5.23.0+ / Mac 6.10.0+）：
+  ```
+  https://raw.githubusercontent.com/Feb17/proxy/main/SideStore.sgmodule
+  ```
+  模块会在 `[General]` 中启用 `ipv6-vif = disabled` 与 `tun-included-routes = %INSERT% 10.7.0.1/32`，并在 `[IP Rewrite]` 中设置 `10.7.0.1 = reflect`。
+- **Shadowrocket**：[Shadowrocket.conf](Shadowrocket.conf) 的 `[General]` 中已启用 `tun-included-routes = 10.7.0.1/32`（对应 App 内「设置 → 其它 → 包含路由 10.7.0.1/32」）。
 
 SideStore App 内设置（Settings → Connection Config）：
 
