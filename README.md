@@ -37,7 +37,7 @@ Surge → 配置 → 从 URL 下载配置 → 粘贴上面的 Surge 托管链接
 
 仓库里的 `✈️ 我的节点` 只是占位符，真实订阅链接放在设备本地：
 
-在 Surge 中新建一个本地配置，`[General]`、`[Ponte]`、`[Rule]` 引用托管配置（随仓库自动更新），只有 `[Proxy Group]` 保存在本地：
+在 Surge 中新建一个本地配置，`[General]`、`[Ponte]`、`[Rule]`、`[IP Rewrite]` 引用托管配置（随仓库自动更新），只有 `[Proxy Group]` 保存在本地：
 
 ```ini
 [General]
@@ -51,6 +51,9 @@ Surge → 配置 → 从 URL 下载配置 → 粘贴上面的 Surge 托管链接
 # 只把「✈️ 我的节点」的 policy-path 换成你的真实订阅链接
 
 [Rule]
+#!include Surge.conf
+
+[IP Rewrite]
 #!include Surge.conf
 ```
 
@@ -206,8 +209,23 @@ https://github.com/Hackl0us/GeoIP2-CN/raw/release/Country.mmdb
 
 - DNS：Shadowrocket 的 `dns-server` 可以直接填 DoH，阿里 + 腾讯 DoH 并行查询；两台都失败或超过 2 秒时回退到系统 DNS。
 - 新增 `tun-excluded-routes`：局域网、组播等网段不进入 Shadowrocket 的 TUN，与 AirPlay、局域网设备发现等功能的兼容性更好。
+- 新增 `tun-included-routes = 10.7.0.1/32`：配合 SideStore 本地回环续签，无需切换到 LocalDevVPN。
 - 新增 `block-quic = all-proxy`：走代理的连接屏蔽 QUIC，回落到 HTTP/2；直连不受影响。
 - 未迁移的 Surge 专属设置：Ponte、DOMAIN-SET 的 `extended-matching`、`FINAL` 的 `dns-failed`、策略组图标 `icon-url`。
+
+## SideStore 免切换 VPN 续签
+
+`Surge.conf` 与 `Shadowrocket.conf` 已内置替代 LocalDevVPN 的配置（Stash 暂不支持 IP Rewrite 回环反射）：
+
+- **Surge**：`[General]` 中启用 `ipv6-vif = disabled` 与 `tun-included-routes = 10.7.0.1/32`，并在 `[IP Rewrite]` 中设置 `10.7.0.1 = reflect`（需 Surge iOS 5.23.0+ / Mac 6.10.0+）。
+- **Shadowrocket**：`[General]` 中启用 `tun-included-routes = 10.7.0.1/32`（对应 App 内「设置 → 其它 → 包含路由 10.7.0.1/32」）。
+
+SideStore App 内设置（Settings → Connection Config）：
+
+- `Use Local VPN`：关闭
+- `Device IP`：`10.7.0.1`
+
+点击 Confirm 保存后彻底退出 SideStore 并重新打开，即可在保持代理连接的情况下直接刷新签名。
 
 ## 规则来源
 
